@@ -173,7 +173,7 @@ public class MainActivity extends Activity {
         }
 
         appGridLayout.removeAllViews();
-        int margin = (int) (16 * getResources().getDisplayMetrics().density);
+        int margin = (int) (20 * getResources().getDisplayMetrics().density);
         for (final AppEntry entry : ordered) {
             View tile = LayoutInflater.from(this).inflate(R.layout.grid_item, appGridLayout, false);
             ImageView icon = tile.findViewById(R.id.icon);
@@ -193,10 +193,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    // Rounded to sit concentric with the tile's own 18dp corner radius, so every
+    // Rounded to sit concentric with the tile's own 22dp corner radius, so every
     // icon reads the same regardless of whether its source art is square (YouTube,
     // Termux) or already inset with transparent padding (Settings).
-    private static final float ICON_CORNER_RADIUS_DP = 12f;
+    private static final float ICON_CORNER_RADIUS_DP = 16f;
 
     private void roundIconCorners(ImageView icon) {
         final float radiusPx = ICON_CORNER_RADIUS_DP * getResources().getDisplayMetrics().density;
