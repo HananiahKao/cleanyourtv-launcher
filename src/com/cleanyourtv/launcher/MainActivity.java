@@ -1,12 +1,18 @@
 package com.cleanyourtv.launcher;
 
+import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Color;
 import android.graphics.Outline;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -40,9 +46,21 @@ public class MainActivity extends Activity {
             "com.termux"
     };
 
+    // Ambient background tint per app, shown as a soft glow behind the focused tile.
+    private static final java.util.Map<String, Integer> ACCENT_COLORS = new java.util.HashMap<>();
+    static {
+        ACCENT_COLORS.put("com.google.android.youtube.tv", 0xFFFF3B30);
+        ACCENT_COLORS.put("com.android.tv.settings", 0xFF5AC8FA);
+        ACCENT_COLORS.put("com.termux", 0xFF34C759);
+    }
+    private static final int AMBIENT_ALPHA = 70; // out of 255; kept subtle over black
+
     private GridLayout appGridLayout;
     private TextView greeting;
     private TextView pillWifi;
+    private View root;
+    private GradientDrawable ambientGlow;
+    private int currentAmbientColor = ACCENT_COLORS.get(GRID_PACKAGES[0]);
 
     static class AppEntry {
         String packageName;
@@ -56,12 +74,14 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        root = findViewById(R.id.root);
         appGridLayout = findViewById(R.id.appGridLayout);
         greeting = findViewById(R.id.greeting);
         pillWifi = findViewById(R.id.pillWifi);
 
         greeting.setText(greetingForNow());
 
+        setupAmbientBackground();
         setupTopBar();
         setupGrid();
     }
@@ -74,6 +94,39 @@ public class MainActivity extends Activity {
         if (appGridLayout.getChildCount() > 0) {
             appGridLayout.getChildAt(0).requestFocus();
         }
+    }
+
+    // ---- Ambient background ----
+
+    private void setupAmbientBackground() {
+        int screenWidthPx = getResources().getDisplayMetrics().widthPixels;
+
+        ambientGlow = new GradientDrawable();
+        ambientGlow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        ambientGlow.setGradientRadius(screenWidthPx * 0.7f);
+        ambientGlow.setGradientCenter(0.5f, 0.62f);
+        ambientGlow.setColors(new int[]{withAlpha(currentAmbientColor, AMBIENT_ALPHA), Color.TRANSPARENT});
+
+        LayerDrawable layered = new LayerDrawable(new Drawable[]{new ColorDrawable(Color.BLACK), ambientGlow});
+        root.setBackground(layered);
+    }
+
+    private int withAlpha(int color, int alpha) {
+        return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
+    private void updateAmbientColor(int targetColor) {
+        if (targetColor == currentAmbientColor) return;
+        final int fromArgb = withAlpha(currentAmbientColor, AMBIENT_ALPHA);
+        final int toArgb = withAlpha(targetColor, AMBIENT_ALPHA);
+        ValueAnimator animator = ValueAnimator.ofObject(new ArgbEvaluator(), fromArgb, toArgb);
+        animator.setDuration(300);
+        animator.addUpdateListener(animation -> {
+            int animated = (int) animation.getAnimatedValue();
+            ambientGlow.setColors(new int[]{animated, Color.TRANSPARENT});
+        });
+        animator.start();
+        currentAmbientColor = targetColor;
     }
 
     private String greetingForNow() {
@@ -187,7 +240,13 @@ public class MainActivity extends Activity {
             tile.setLayoutParams(lp);
 
             tile.setOnClickListener(v -> launchApp(entry));
-            tile.setOnFocusChangeListener((v, hasFocus) -> animateFocus(v, hasFocus));
+            tile.setOnFocusChangeListener((v, hasFocus) -> {
+                animateFocus(v, hasFocus);
+                if (hasFocus) {
+                    Integer accent = ACCENT_COLORS.get(entry.packageName);
+                    updateAmbientColor(accent != null ? accent : Color.BLACK);
+                }
+            });
 
             appGridLayout.addView(tile);
         }
