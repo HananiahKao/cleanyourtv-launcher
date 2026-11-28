@@ -16,7 +16,7 @@ mkdir -p build/gen build/classes keystore
 "$BT/aapt2" link -o build/base.apk --manifest AndroidManifest.xml -I "$PLATFORM" --java build/gen build/compiled.zip
 
 javac -d build/classes -cp "$PLATFORM" --release 17 -parameters \
-  $(find build/gen -name "*.java") src/com/cleanyourtv/launcher/MainActivity.java
+  $(find build/gen -name "*.java") $(find src -name "*.java")
 
 "$BT/d8" --release --lib "$PLATFORM" --output build $(find build/classes -name "*.class")
 

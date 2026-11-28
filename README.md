@@ -9,8 +9,11 @@ greeting + clock + date top-left, and a fixed, non-scrolling grid of apps.
 
 ## Apps shown
 
-Edit `GRID_PACKAGES` in `src/com/cleanyourtv/launcher/MainActivity.java` to change
-which apps appear, and in what order. Currently: YouTube, Settings, Termux.
+Select from the grid itself: the last tile, "Add apps", opens a full-screen list of
+every launcher-eligible app on the device. Checking a row adds it to the grid, in the
+order you checked it; unchecking removes it. This is stored on-device (`AppConfig`,
+backed by `SharedPreferences`) and survives app updates. On first run, before anything's
+been picked, it defaults to `AppConfig.DEFAULT_PACKAGES` (YouTube, Settings, Termux).
 
 ## Build
 
@@ -32,6 +35,10 @@ sdkmanager "platforms;android-30" "build-tools;34.0.0" "platform-tools"
 ## Installing as the device's Home app
 
 ```
-adb -s <device> shell pm disable-user --user 0 <stock-launcher-package>
-adb -s <device> shell cmd package set-home-activity com.cleanyourtv.launcher/.MainActivity
+./install-as-home.sh <device-serial-or-host:port>
 ```
+
+Builds, installs, auto-detects whatever app is currently Home, disables it, and sets
+this launcher as Home instead — one command, specify the target and run it. `<target>`
+is anything `adb -s` accepts: a USB serial, a serial from `adb devices` for an
+already-`adb connect`ed device, or a bare `host:port` for network adb directly.

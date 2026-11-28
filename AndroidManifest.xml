@@ -34,5 +34,11 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="com.cleanyourtv.launcher.AppPickerActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:theme="@style/LauncherTheme" />
     </application>
 </manifest>

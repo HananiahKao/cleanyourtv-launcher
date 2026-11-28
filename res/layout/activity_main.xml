@@ -6,42 +6,69 @@
     android:background="#000000"
     android:padding="32dp">
 
-    <LinearLayout
-        android:id="@+id/topLeft"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
-        android:orientation="vertical">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scrollbars="none"
+        android:clipToPadding="false">
 
-        <TextView
-            android:id="@+id/greeting"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Good evening"
-            android:textColor="#CCFFFFFF"
-            android:textSize="18sp" />
+            android:orientation="vertical">
 
-        <TextClock
-            android:id="@+id/clock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="h:mm"
-            android:format24Hour="HH:mm"
-            android:fontFamily="sans-serif-thin"
-            android:textColor="#FFFFFFFF"
-            android:textSize="64sp" />
+            <LinearLayout
+                android:id="@+id/topLeft"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <TextClock
-            android:id="@+id/dateClock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="EEEE, MMMM d"
-            android:format24Hour="EEEE, MMMM d"
-            android:fontFamily="sans-serif-light"
-            android:textColor="#99FFFFFF"
-            android:textSize="16sp" />
-    </LinearLayout>
+                <TextView
+                    android:id="@+id/greeting"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Good evening"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="18sp" />
+
+                <TextClock
+                    android:id="@+id/clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="h:mm"
+                    android:format24Hour="HH:mm"
+                    android:fontFamily="sans-serif-thin"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="64sp" />
+
+                <TextClock
+                    android:id="@+id/dateClock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="EEEE, MMMM d"
+                    android:format24Hour="EEEE, MMMM d"
+                    android:fontFamily="sans-serif-light"
+                    android:textColor="#99FFFFFF"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/contentArea"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp">
+
+                <GridLayout
+                    android:id="@+id/appGridLayout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:columnCount="4"
+                    android:orientation="horizontal" />
+            </FrameLayout>
+
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/topRight"
@@ -74,21 +101,5 @@
             android:layout_marginStart="12dp"
             android:text="Settings" />
     </LinearLayout>
-
-    <FrameLayout
-        android:id="@+id/contentArea"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/topLeft"
-        android:layout_marginTop="24dp">
-
-        <GridLayout
-            android:id="@+id/appGridLayout"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:columnCount="4"
-            android:orientation="horizontal" />
-    </FrameLayout>
 
 </RelativeLayout>

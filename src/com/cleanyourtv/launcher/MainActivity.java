@@ -39,13 +39,6 @@ import java.util.List;
 
 public class MainActivity extends Activity {
 
-    // Which apps appear in the grid, and in what order. Edit this list to change it.
-    private static final String[] GRID_PACKAGES = {
-            "com.google.android.youtube.tv",
-            "com.android.tv.settings",
-            "com.termux"
-    };
-
     // Ambient background tint per app, shown as a soft glow behind the focused tile.
     private static final java.util.Map<String, Integer> ACCENT_COLORS = new java.util.HashMap<>();
     static {
@@ -60,13 +53,14 @@ public class MainActivity extends Activity {
     private TextView pillWifi;
     private View root;
     private GradientDrawable ambientGlow;
-    private int currentAmbientColor = ACCENT_COLORS.get(GRID_PACKAGES[0]);
+    private int currentAmbientColor = Color.BLACK;
 
     static class AppEntry {
         String packageName;
         String activityName;
         String label;
         Drawable icon;
+        boolean isConfigTile;
     }
 
     @Override
@@ -83,7 +77,6 @@ public class MainActivity extends Activity {
 
         setupAmbientBackground();
         setupTopBar();
-        setupGrid();
     }
 
     @Override
@@ -91,6 +84,7 @@ public class MainActivity extends Activity {
         super.onResume();
         greeting.setText(greetingForNow());
         updateWifiLabel();
+        setupGrid();
         if (appGridLayout.getChildCount() > 0) {
             appGridLayout.getChildAt(0).requestFocus();
         }
@@ -211,7 +205,7 @@ public class MainActivity extends Activity {
         List<ResolveInfo> resolved = pm.queryIntentActivities(leanback, 0);
 
         List<AppEntry> ordered = new ArrayList<>();
-        for (String pkg : GRID_PACKAGES) {
+        for (String pkg : AppConfig.loadSelected(this)) {
             for (ResolveInfo ri : resolved) {
                 ApplicationInfo appInfo = ri.activityInfo.applicationInfo;
                 if (!appInfo.packageName.equals(pkg)) continue;
@@ -224,6 +218,12 @@ public class MainActivity extends Activity {
                 break;
             }
         }
+
+        AppEntry configTile = new AppEntry();
+        configTile.isConfigTile = true;
+        configTile.label = "Add apps";
+        configTile.icon = getDrawable(R.drawable.ic_add_apps);
+        ordered.add(configTile);
 
         appGridLayout.removeAllViews();
         int margin = (int) (20 * getResources().getDisplayMetrics().density);
@@ -239,7 +239,13 @@ public class MainActivity extends Activity {
             lp.setMargins(margin, margin, margin, margin);
             tile.setLayoutParams(lp);
 
-            tile.setOnClickListener(v -> launchApp(entry));
+            tile.setOnClickListener(v -> {
+                if (entry.isConfigTile) {
+                    startActivity(new Intent(this, AppPickerActivity.class));
+                } else {
+                    launchApp(entry);
+                }
+            });
             tile.setOnFocusChangeListener((v, hasFocus) -> {
                 animateFocus(v, hasFocus);
                 if (hasFocus) {
